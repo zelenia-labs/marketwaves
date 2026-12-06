@@ -35,27 +35,41 @@ jobs:
 
       - name: Create or update market data PR
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          BRANCH: chore/refresh-market-data
+          TITLE: 'chore(data): refresh global market cap rankings'
+          FILE_PATH: public/data/market-cap-rankings.json
         run: |
-          if git diff --quiet public/data/market-cap-rankings.json; then
+          if git diff --quiet "$FILE_PATH"; then
             echo "No market data changes detected."
             exit 0
           fi
 
-          BRANCH="chore/refresh-market-data"
-          TITLE="chore(data): refresh global market cap rankings"
+          MAIN_SHA="$(git rev-parse HEAD)"
+          FILE_SHA="$(git ls-tree HEAD "$FILE_PATH" | awk '{print $3}')"
+          export FILE_SHA
 
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git add public/data/market-cap-rankings.json
-          git commit -m "$TITLE"
-          git push --force origin "$BRANCH"
+          if gh api "repos/$GH_REPO/git/ref/heads/$BRANCH" >/dev/null 2>&1; then
+            gh api --method PATCH "repos/$GH_REPO/git/refs/heads/$BRANCH" -f sha="$MAIN_SHA" -F force=true >/dev/null
+          else
+            gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$MAIN_SHA" >/dev/null
+          fi
+
+          node -e '
+            const fs = require("fs");
+            const payload = {
+              message: process.env.TITLE,
+              content: fs.readFileSync(process.env.FILE_PATH).toString("base64"),
+              sha: process.env.FILE_SHA,
+              branch: process.env.BRANCH
+            };
+            process.stdout.write(JSON.stringify(payload));
+          ' | gh api --method PUT "repos/$GH_REPO/contents/$FILE_PATH" --input - >/dev/null
 
           PR_NUMBER="$(gh pr list --repo "$GH_REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')"
           if [ -z "$PR_NUMBER" ]; then
-            PR_URL="$(gh pr create --repo "$GH_REPO" --base main --head "$BRANCH" --title "$TITLE" --body "Automated refresh of \`public/data/market-cap-rankings.json\`.")"
+            PR_URL="$(gh pr create --repo "$GH_REPO" --base main --head "$BRANCH" --title "$TITLE" --body "Automated refresh of \`$FILE_PATH\`.")"
             PR_NUMBER="${PR_URL##*/}"
           fi
 
