@@ -108,7 +108,7 @@ export function mountStatusStrip({
     updatedTimeEl.dateTime = info.isoDateTime;
     updatedTimeEl.textContent = info.exactLabel;
     freshnessRelativeEl.textContent = info.relativeLabel ? `(${info.relativeLabel})` : '';
-    infoDetailEl.textContent = `${formatSlashDate(dataset.snapshotRule)}. Sources: ${(dataset.sources ?? []).join(' & ')}. Market close: ${formatSlashDate(dataset.asOfDate)}.`;
+    infoDetailEl.textContent = `${formatSlashDate(dataset.snapshotRule)}. Sources: ${(dataset.sources ?? []).join(' & ')}.`;
   }
 
   function handleRandom() {
