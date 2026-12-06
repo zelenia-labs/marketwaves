@@ -1,0 +1,17 @@
+{
+  "name": "MarketWaves: Global Top 100 by Market Cap",
+  "short_name": "MarketWaves",
+  "description": "Interactive bump chart tracking the world's top 100 public companies by market capitalization from 2008 to the present day.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090a0c",
+  "theme_color": "#090a0c",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
