@@ -1,0 +1,83 @@
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    accent-color: var(--accent-primary);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-block-size: 100dvb;
+    line-height: 1.5;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  :where(a, button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-focus);
+    outline-offset: 2px;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: -4rem;
+    inset-inline-start: 1rem;
+    z-index: 50;
+    padding-block: 0.625rem;
+    padding-inline: 1rem;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:focus {
+      inset-block-start: 1rem;
+    }
+  }
+
+  @supports not (scrollbar-color: auto) {
+    .search-listbox::-webkit-scrollbar {
+      width: 10px;
+    }
+    .search-listbox::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    .search-listbox::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: var(--radius-pill);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .search-shell,
+    .control-btn,
+    .search-listbox,
+    .info-popover,
+    .chart-tooltip,
+    .pinned-tag,
+    .chart-callout {
+      border: 1px solid ButtonBorder;
+    }
+
+    :where(a, button, input, [tabindex]):focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}

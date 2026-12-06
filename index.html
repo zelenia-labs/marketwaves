@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <script>
+      try {
+        var mwTheme = localStorage.getItem('marketwaves-theme');
+        var resolved = mwTheme === 'light' || mwTheme === 'dark' ? mwTheme : 'dark';
+        document.querySelector('meta[name="color-scheme"]').content = resolved;
+        document.documentElement.dataset.theme = resolved;
+      } catch (_err) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <title>MarketWaves — Global Top 100 by Market Cap</title>
+    <meta
+      name="description"
+      content="Interactive bump chart tracking the world's top 100 public companies by market capitalization."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" href="./data/market-cap-rankings.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <a href="#chart-region" class="skip-link">Skip to chart</a>
+
+    <div class="app-shell">
+      <header class="masthead">
+        <div class="brand-block">
+          <div class="brand-row">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M2.5 15.5C7 15.5 9.5 11.5 13.5 12.5C16.5 13.2 18.5 15 21.5 12.5"
+                stroke="currentColor"
+                stroke-opacity="0.34"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+              <path
+                class="brand-mark__accent"
+                d="M2.5 19C8 19 10 9.5 14.5 7.5C17.5 6.2 19.2 6.8 21.5 4.5"
+                stroke-width="2.35"
+                stroke-linecap="round"
+              />
+            </svg>
+            <h1 class="brand-title">MarketWaves</h1>
+          </div>
+          <p class="brand-subtitle">Global Top 100 by Market Cap</p>
+        </div>
+
+        <div class="controls-bar">
+          <search class="search-shell">
+            <label for="company-search" class="visually-hidden">Search company or ticker</label>
+            <svg
+              class="search-icon"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+            >
+              <circle cx="8.5" cy="8.5" r="5.5" />
+              <path d="M12.5 12.5L17 17" stroke-linecap="round" />
+            </svg>
+            <input
+              id="company-search"
+              class="search-input"
+              type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="search-listbox"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Search company or ticker…"
+            />
+            <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+            <button
+              type="button"
+              id="search-clear"
+              class="search-clear"
+              aria-label="Clear search"
+              hidden
+            >
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+              </svg>
+            </button>
+            <ul
+              id="search-listbox"
+              class="search-listbox"
+              role="listbox"
+              aria-label="Company results"
+              hidden
+            ></ul>
+          </search>
+
+          <button type="button" id="random-btn" class="control-btn">
+            <svg
+              class="btn-icon"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              aria-hidden="true"
+            >
+              <path d="M3 6h3.5c2 0 3.2 1.4 4.5 4s2.5 4 4.5 4H17" stroke-linecap="round" />
+              <path d="M14.5 3.5L17 6l-2.5 2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                d="M3 14h3.5c1.1 0 2-.5 2.8-1.4M12.7 7.4C13.5 6.5 14.4 6 15.5 6H17"
+                stroke-linecap="round"
+              />
+              <path d="M14.5 11.5L17 14l-2.5 2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Random</span>
+          </button>
+
+          <button
+            type="button"
+            id="theme-toggle"
+            class="control-btn theme-toggle"
+            aria-label="Switch color theme"
+          >
+            <span class="theme-icon theme-icon--to-light">
+              <svg
+                class="btn-icon"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="3.5" />
+                <path
+                  d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="visually-hidden">Switch to light mode</span>
+            </span>
+            <span class="theme-icon theme-icon--to-dark">
+              <svg
+                class="btn-icon"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                aria-hidden="true"
+              >
+                <path
+                  d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="visually-hidden">Switch to dark mode</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main id="chart-region" tabindex="-1" class="stage">
+        <div class="status-strip">
+          <div class="pinned-group">
+            <ul id="pinned-list" class="pinned-list" role="list" aria-label="Pinned companies"></ul>
+            <button type="button" id="clear-pins" class="clear-pins-btn" hidden>Clear all</button>
+          </div>
+
+          <div class="timeline-controls" id="timeline-controls" hidden>
+            <button
+              type="button"
+              id="pan-prev"
+              class="timeline-step-btn"
+              aria-label="Scroll earlier in history"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <path d="M10 3.5L5.5 8 10 12.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <span id="timeline-window-label" class="timeline-window-label">2021 – 2026</span>
+            <button
+              type="button"
+              id="pan-next"
+              class="timeline-step-btn"
+              aria-label="Scroll forward in history"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <path d="M6 3.5L10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="pan-latest"
+              class="timeline-reset-btn"
+              aria-label="Jump to present"
+              hidden
+            >
+              Present
+            </button>
+          </div>
+        </div>
+
+        <figure class="chart-figure">
+          <div id="chart-viewport" class="chart-viewport">
+            <canvas
+              id="chart-base"
+              class="chart-canvas chart-canvas--base"
+              aria-hidden="true"
+            ></canvas>
+            <canvas
+              id="chart-active"
+              class="chart-canvas chart-canvas--active"
+              tabindex="0"
+              role="img"
+              aria-label="Interactive bump chart of the world's top 100 public companies by market capitalization"
+            ></canvas>
+            <div id="chart-labels" class="chart-labels"></div>
+            <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+            <div id="chart-feedback" class="chart-feedback" role="status">Loading market data…</div>
+          </div>
+          <figcaption id="chart-caption" class="visually-hidden">
+            Comparative ranking chart of positions 1 through 100 by market capitalization.
+          </figcaption>
+        </figure>
+
+        <div id="timeline-scrubber" class="timeline-scrubber" hidden>
+          <span
+            id="timeline-start"
+            class="timeline-bound timeline-bound--start"
+            aria-hidden="true"
+          ></span>
+          <div
+            id="timeline-track"
+            class="timeline-track"
+            role="slider"
+            tabindex="0"
+            aria-label="Timeline horizontal scroll"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="100"
+          >
+            <div id="timeline-thumb" class="timeline-thumb"></div>
+          </div>
+          <span
+            id="timeline-end"
+            class="timeline-bound timeline-bound--end"
+            aria-hidden="true"
+          ></span>
+        </div>
+
+        <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-row">
+          <div class="footer-meta">
+            <span class="freshness-text">
+              Updated <time id="updated-time" datetime="">…</time>
+              <span id="freshness-relative" class="freshness-relative"></span>
+            </span>
+            <button
+              type="button"
+              id="source-info-trigger"
+              class="info-btn"
+              interestfor="source-info-popover"
+              popovertarget="source-info-popover"
+              aria-expanded="false"
+              aria-controls="source-info-popover"
+              aria-label="Data sources and methodology"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <circle cx="8" cy="8" r="6" />
+                <path d="M8 7.2v3.6M8 4.8h.01" stroke-linecap="round" />
+              </svg>
+            </button>
+            <div id="source-info-popover" popover="hint" class="info-popover">
+              <p class="info-popover__title">Data sources &amp; methodology</p>
+              <p id="source-info-detail" class="info-popover__body">Loading market metadata…</p>
+            </div>
+          </div>
+
+          <div class="footer-credit">
+            <a
+              class="footer-link"
+              href="https://github.com/zelenia-labs/marketwaves"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg
+                class="footer-link__icon"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.53.1.72-.23.72-.5v-1.78c-2.92.64-3.54-1.4-3.54-1.4-.48-1.22-1.17-1.54-1.17-1.54-.95-.65.07-.64.07-.64 1.05.08 1.6 1.08 1.6 1.08.94 1.6 2.46 1.14 3.06.87.1-.68.37-1.14.67-1.4-2.33-.26-4.78-1.16-4.78-5.18 0-1.15.41-2.08 1.08-2.81-.11-.27-.47-1.33.1-2.77 0 0 .88-.28 2.89 1.07a10 10 0 0 1 5.26 0c2-1.35 2.88-1.07 2.88-1.07.58 1.44.22 2.5.11 2.77.67.73 1.08 1.66 1.08 2.81 0 4.03-2.46 4.92-4.8 5.18.38.33.72.97.72 1.96v2.9c0 .28.19.61.73.5A10.5 10.5 0 0 0 12 1.5Z"
+                />
+              </svg>
+              <span>Made by Zelenia Labs</span>
+            </a>
+            <span class="footer-sep" aria-hidden="true">·</span>
+            <span class="footer-copy">© <span id="copyright-year">2026</span></span>
+          </div>
+        </div>
+
+        <p class="footer-disclaimer">
+          Market capitalization rankings are derived from public equity data for informational
+          purposes only and do not constitute financial or investment advice.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

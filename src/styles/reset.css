@@ -1,0 +1,60 @@
+@layer reset {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  figure,
+  figcaption,
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  main,
+  header,
+  footer,
+  section,
+  search,
+  div,
+  li,
+  button,
+  input,
+  label,
+  span {
+    box-sizing: border-box;
+  }
+
+  ul[role='list'] {
+    list-style: none;
+  }
+
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  canvas,
+  svg {
+    display: block;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}

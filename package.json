@@ -1,0 +1,35 @@
+{
+  "name": "marketwaves",
+  "version": "0.1.0",
+  "description": "Interactive bump chart of the world's top 100 public companies by market capitalization",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --outDir dist",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "data:update": "node scripts/fetch-market-data.mjs",
+    "prepare": "husky"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "husky": "^9.1.7",
+    "jsdom": "^22.1.0",
+    "prettier": "^3.10.1",
+    "vite": "^8.3.8",
+    "vitest": "^4.1.12"
+  }
+}
