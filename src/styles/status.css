@@ -219,15 +219,18 @@
 
   @media (max-width: 42rem) {
     .timeline-scrubber {
-      grid-template-columns: 2.375rem 1fr 7rem;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.5rem;
     }
 
-    .timeline-bound--start {
-      padding-inline-end: 0.375rem;
-    }
-
+    .timeline-bound--start,
     .timeline-bound--end {
-      padding-inline-start: 0.375rem;
+      padding-inline: 0;
+    }
+
+    .timeline-controls {
+      inline-size: 100%;
+      justify-content: space-between;
     }
   }
 

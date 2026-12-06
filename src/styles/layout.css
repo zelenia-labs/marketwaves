@@ -225,20 +225,28 @@
     }
   }
 
-  @container (max-width: 34rem) {
-    .status-strip {
-      flex-wrap: wrap;
+  @media (max-width: 44rem) {
+    .masthead {
+      padding-block: 0.875rem 0.5rem;
     }
-  }
 
-  @container (max-width: 44rem) {
     .controls-bar {
       inline-size: 100%;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .search-shell {
-      flex: 1 1 13rem;
+      flex: 1 1 0;
+      min-inline-size: 0;
+    }
+
+    .status-strip {
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+    }
+
+    .chart-viewport {
+      min-block-size: clamp(21rem, 52dvb, 38rem);
     }
   }
 }

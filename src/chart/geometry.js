@@ -12,10 +12,10 @@ export function visualRank(rank, topCount = 100) {
 export function computeChartLayout(width, height, years, topCount = 100, scrollX = null) {
   const compact = width < 640;
   const margin = {
-    top: compact ? 36 : 44,
-    right: compact ? 112 : 176,
+    top: compact ? 32 : 44,
+    right: compact ? 14 : 176,
     bottom: compact ? 14 : 16,
-    left: compact ? 38 : 54
+    left: compact ? 14 : 54
   };
 
   const plotWidth = Math.max(120, width - margin.left - margin.right);
@@ -24,7 +24,7 @@ export function computeChartLayout(width, height, years, topCount = 100, scrollX
 
   // Default viewport window: latest ~6 years on desktop, ~4-5 years on mobile
   const visibleIntervals = compact ? (width < 440 ? 3 : 4) : 5;
-  const minStep = compact ? 64 : 112;
+  const minStep = compact ? 52 : 112;
   const stepWidth =
     yearCount <= 1
       ? plotWidth
