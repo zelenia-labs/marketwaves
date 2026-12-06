@@ -3,6 +3,7 @@ import {
   formatFreshness,
   formatMarketCap,
   formatOrdinal,
+  formatSlashDate,
   indexDataset,
   searchCompanies
 } from '../src/data/market-client.js';
@@ -72,5 +73,9 @@ describe('market-client utilities', () => {
     const fresh = formatFreshness(new Date(Date.now() - 120_000).toISOString(), '2026-12-04');
     expect(fresh.exactLabel.length).toBeGreaterThan(0);
     expect(fresh.relativeLabel.length).toBeGreaterThan(0);
+
+    const fallback = formatFreshness('', '2026-12-04');
+    expect(fallback.exactLabel).toBe('2026/12/04');
+    expect(formatSlashDate('latest close (2026-12-04)')).toBe('latest close (2026/12/04)');
   });
 });
