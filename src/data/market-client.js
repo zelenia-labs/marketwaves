@@ -76,6 +76,11 @@ export function formatOrdinal(rank) {
   return `${rank}${suffix}`;
 }
 
+export function formatSlashDate(value) {
+  if (!value) return '';
+  return String(value).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$1/$2/$3');
+}
+
 export function formatFreshness(updatedAtIso, asOfDate) {
   const dateFormatter = new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
@@ -83,7 +88,7 @@ export function formatFreshness(updatedAtIso, asOfDate) {
   });
   const relativeFormatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
-  let exactLabel = asOfDate || 'recent';
+  let exactLabel = formatSlashDate(asOfDate) || 'recent';
   let relativeLabel = '';
   let isoDateTime = updatedAtIso || asOfDate || '';
 
@@ -117,7 +122,7 @@ export function formatFreshness(updatedAtIso, asOfDate) {
         }
       }
     } catch {
-      exactLabel = asOfDate || updatedAtIso;
+      exactLabel = formatSlashDate(asOfDate) || updatedAtIso;
     }
   }
 

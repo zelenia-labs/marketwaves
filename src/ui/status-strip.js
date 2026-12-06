@@ -3,7 +3,7 @@
  * random highlight trigger, copyright/updated timestamp, and progressive-enhanced popover="hint".
  */
 
-import { formatFreshness, formatOrdinal } from '../data/market-client.js';
+import { formatFreshness, formatOrdinal, formatSlashDate } from '../data/market-client.js';
 
 function createCloseSvg() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -108,7 +108,7 @@ export function mountStatusStrip({
     updatedTimeEl.dateTime = info.isoDateTime;
     updatedTimeEl.textContent = info.exactLabel;
     freshnessRelativeEl.textContent = info.relativeLabel ? `(${info.relativeLabel})` : '';
-    infoDetailEl.textContent = `${dataset.snapshotRule}. Sources: ${(dataset.sources ?? []).join(' & ')}. Market close: ${dataset.asOfDate}.`;
+    infoDetailEl.textContent = `${formatSlashDate(dataset.snapshotRule)}. Sources: ${(dataset.sources ?? []).join(' & ')}. Market close: ${formatSlashDate(dataset.asOfDate)}.`;
   }
 
   function handleRandom() {
