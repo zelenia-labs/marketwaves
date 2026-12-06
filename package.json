@@ -1,6 +1,6 @@
 {
   "name": "marketwaves",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Interactive bump chart of the world's top 100 public companies by market capitalization",
   "type": "module",
   "private": true,
