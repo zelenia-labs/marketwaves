@@ -35,6 +35,7 @@ jobs:
 
       - name: Create or update market data PR
         env:
+          COMMIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           BRANCH: chore/refresh-market-data
@@ -50,10 +51,10 @@ jobs:
           FILE_SHA="$(git ls-tree HEAD "$FILE_PATH" | awk '{print $3}')"
           export FILE_SHA
 
-          if gh api "repos/$GH_REPO/git/ref/heads/$BRANCH" >/dev/null 2>&1; then
-            gh api --method PATCH "repos/$GH_REPO/git/refs/heads/$BRANCH" -f sha="$MAIN_SHA" -F force=true >/dev/null
+          if GH_TOKEN="$COMMIT_TOKEN" gh api "repos/$GH_REPO/git/ref/heads/$BRANCH" >/dev/null 2>&1; then
+            GH_TOKEN="$COMMIT_TOKEN" gh api --method PATCH "repos/$GH_REPO/git/refs/heads/$BRANCH" -f sha="$MAIN_SHA" -F force=true >/dev/null
           else
-            gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$MAIN_SHA" >/dev/null
+            GH_TOKEN="$COMMIT_TOKEN" gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$MAIN_SHA" >/dev/null
           fi
 
           node -e '
@@ -65,7 +66,7 @@ jobs:
               branch: process.env.BRANCH
             };
             process.stdout.write(JSON.stringify(payload));
-          ' | gh api --method PUT "repos/$GH_REPO/contents/$FILE_PATH" --input - >/dev/null
+          ' | GH_TOKEN="$COMMIT_TOKEN" gh api --method PUT "repos/$GH_REPO/contents/$FILE_PATH" --input - >/dev/null
 
           PR_NUMBER="$(gh pr list --repo "$GH_REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')"
           if [ -z "$PR_NUMBER" ]; then
