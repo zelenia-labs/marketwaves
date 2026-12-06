@@ -69,23 +69,25 @@ export function drawBaseLayer(ctx, dpr, layout, dataset, palette) {
   const xLeft = layout.margin.left;
   const xRight = layout.margin.left + layout.plotWidth;
 
-  // 1. Stationary left-axis reference ticks & ordinal labels (no full-width horizontal lines)
-  const guideRanks = layout.compact ? [1, 50, 100] : [1, 25, 50, 75, 100];
-  ctx.font = `500 11px ${fontFamily}`;
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
+  // 1. Stationary left-axis reference ticks & ordinal labels (hidden on compact mobile)
+  if (!layout.compact) {
+    const guideRanks = [1, 25, 50, 75, 100];
+    ctx.font = `500 11px ${fontFamily}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
 
-  for (const rank of guideRanks) {
-    const y = layout.rankY(rank);
-    ctx.strokeStyle = palette.axisLine;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(xLeft - 7, y);
-    ctx.lineTo(xLeft - 1, y);
-    ctx.stroke();
+    for (const rank of guideRanks) {
+      const y = layout.rankY(rank);
+      ctx.strokeStyle = palette.axisLine;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(xLeft - 7, y);
+      ctx.lineTo(xLeft - 1, y);
+      ctx.stroke();
 
-    ctx.fillStyle = palette.axisText;
-    ctx.fillText(formatOrdinal(rank), xLeft - 10, y);
+      ctx.fillStyle = palette.axisText;
+      ctx.fillText(formatOrdinal(rank), xLeft - 10, y);
+    }
   }
 
   // 2. Clipped scrollable header years & dotted rank columns

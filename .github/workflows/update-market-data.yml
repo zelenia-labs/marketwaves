@@ -28,6 +28,8 @@ jobs:
 
       - run: pnpm run data:update
 
+      - run: pnpm exec prettier --write public/data/market-cap-rankings.json
+
       - run: pnpm run test:run
 
       - name: Commit updated dataset

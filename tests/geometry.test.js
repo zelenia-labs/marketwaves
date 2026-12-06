@@ -90,4 +90,17 @@ describe('chart geometry', () => {
     expect(resolved[2].y - resolved[1].y).toBeGreaterThanOrEqual(24);
     expect(resolved[3].y).toBeLessThanOrEqual(550);
   });
+
+  it('uses full-width compact margins on mobile and side gutters on tablet/desktop', () => {
+    const mobile = computeChartLayout(375, 420, years, 100);
+    const tablet = computeChartLayout(768, 560, years, 100);
+
+    expect(mobile.compact).toBe(true);
+    expect(mobile.margin.left).toBe(14);
+    expect(mobile.margin.right).toBe(14);
+
+    expect(tablet.compact).toBe(false);
+    expect(tablet.margin.left).toBe(54);
+    expect(tablet.margin.right).toBe(176);
+  });
 });

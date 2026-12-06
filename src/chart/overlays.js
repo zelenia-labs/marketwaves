@@ -15,33 +15,32 @@ export function renderDirectLabels({ labelsLayer, layout, state, palette, store 
   const plotRight = layout.margin.left + layout.plotWidth;
   const candidates = [];
 
+  const topEdge = layout.rankY(1);
   for (const [id, slot] of state.pinnedMap.entries()) {
     const company = state.dataset.byId.get(id);
     if (!company) continue;
     const sampled = sampleCurveAtX(company, layout, plotRight);
     if (!sampled) continue;
 
+    const compactOffsetY = sampled.y <= topEdge + 26 ? sampled.y + 15 : sampled.y - 15;
     candidates.push({
       company,
       slot,
       anchorIdx: sampled.yearIdx,
       anchorRank: sampled.rank,
-      anchorY: sampled.y
+      anchorY: layout.compact ? compactOffsetY : sampled.y
     });
   }
 
-  const resolved = resolveLabelPositions(
-    candidates,
-    layout.rankY(1) + 4,
-    layout.rankY(layout.topCount) + 6,
-    25
-  );
+  const minY = topEdge + (layout.compact ? 12 : 4);
+  const maxY = layout.rankY(layout.topCount) + (layout.compact ? -12 : 6);
+  const resolved = resolveLabelPositions(candidates, minY, maxY, layout.compact ? 23 : 25);
 
-  const labelX = plotRight + (layout.compact ? 6 : 10);
+  const labelX = layout.compact ? plotRight - 8 : plotRight + 10;
   const callouts = resolved.map((item) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'chart-callout';
+    btn.className = layout.compact ? 'chart-callout chart-callout--inside' : 'chart-callout';
     const color = palette.waves[item.slot % palette.waves.length];
     btn.style.setProperty('--label-color', color);
     btn.style.setProperty('--label-x', `${labelX}px`);
@@ -49,10 +48,6 @@ export function renderDirectLabels({ labelsLayer, layout, state, palette, store 
 
     const rankText = item.anchorRank <= layout.topCount ? formatOrdinal(item.anchorRank) : '>100';
     btn.setAttribute('aria-label', `${item.company.name}, rank ${rankText}. Click to unpin`);
-
-    const bar = document.createElement('span');
-    bar.className = 'chart-callout__bar';
-    bar.setAttribute('aria-hidden', 'true');
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'chart-callout__name';
@@ -62,7 +57,7 @@ export function renderDirectLabels({ labelsLayer, layout, state, palette, store 
     rankSpan.className = 'chart-callout__rank';
     rankSpan.textContent = rankText;
 
-    btn.append(bar, nameSpan, rankSpan);
+    btn.append(nameSpan, rankSpan);
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       store.unpin(item.company.id);
