@@ -11,6 +11,7 @@ packages:
 # By default, pnpm v10+ blocks all lifecycle scripts to prevent malicious code execution.
 allowBuilds:
   esbuild: true
+
   # Add other compiled dependencies as needed (e.g., swc, canvas, sharp)
 
 # Block transitive dependencies from pulling in code from untrusted/unverified sources
