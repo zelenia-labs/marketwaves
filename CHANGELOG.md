@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/zelenia-labs/marketwaves/compare/v1.1.0...v1.2.0) (2026-12-30)
+
+
+### Features
+
+* **deploy:** migrate hosting from GitHub Pages to Cloudflare Workers Static Assets ([#40](https://github.com/zelenia-labs/marketwaves/issues/40)) ([0239995](https://github.com/zelenia-labs/marketwaves/commit/02399959f3688df8bd1fce03d5d2392ded91fc6d))
+
 ## [1.1.0](https://github.com/zelenia-labs/marketwaves/compare/v1.0.0...v1.1.0) (2026-12-06)
 
 
